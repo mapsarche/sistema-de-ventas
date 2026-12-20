@@ -1,0 +1,420 @@
+<div class="auth-shell">
+  <div class="auth-card">
+    <aside class="auth-brand">
+      <div class="brand-badge">Sistema de Ventas</div>
+      <h1>Control total de tu inventario y ventas</h1>
+      <p>
+        Accede a tu panel para gestionar categorías, productos, usuarios y órdenes
+        conectados en tiempo real a tu base de datos.
+      </p>
+
+      <div class="session-box" *ngIf="currentUser">
+        <span class="session-dot"></span>
+        <div>
+          <strong>Sesión activa</strong>
+          <div class="session-email">{{ currentUser.nombre }} {{ currentUser.apellido }} · {{ currentUser.email }}</div>
+        </div>
+        <button type="button" class="btn-ghost-sm" (click)="logout()">Salir</button>
+      </div>
+
+      <ul class="brand-features">
+        <li>Verificación real por código al correo</li>
+        <li>Contraseñas encriptadas con bcrypt</li>
+        <li>Cambio y recuperación segura con código</li>
+      </ul>
+    </aside>
+
+    <section class="auth-panel">
+      <div class="mode-tabs">
+        <button
+          type="button"
+          [class.active]="mode === 'login'"
+          (click)="switchMode('login')"
+        >
+          Iniciar sesión
+        </button>
+        <button
+          type="button"
+          [class.active]="mode === 'register'"
+          (click)="switchMode('register')"
+        >
+          Crear cuenta
+        </button>
+        <button
+          type="button"
+          [class.active]="mode === 'change-password'"
+          (click)="switchMode('change-password')"
+        >
+          Cambiar clave
+        </button>
+        <button
+          type="button"
+          [class.active]="mode === 'reset-password'"
+          (click)="switchMode('reset-password')"
+        >
+          Recuperar
+        </button>
+      </div>
+
+      <div class="alert alert-error" *ngIf="errorMsg">
+        {{ errorMsg }}
+      </div>
+      <div class="alert alert-success" *ngIf="successMsg">
+        {{ successMsg }}
+      </div>
+
+      <form *ngIf="mode === 'login'" (ngSubmit)="onLogin()" class="auth-form" novalidate>
+        <h2>Bienvenido de nuevo</h2>
+        <p class="subtitle">Ingresa tu correo y contraseña para continuar.</p>
+
+        <div class="field">
+          <label for="login-email">Correo electrónico</label>
+          <input
+            id="login-email"
+            type="email"
+            [(ngModel)]="loginForm.email"
+            name="loginEmail"
+            placeholder="correo@ejemplo.com"
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="field">
+          <label for="login-password">Contraseña</label>
+          <div class="input-password">
+            <input
+              id="login-password"
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="loginForm.password"
+              name="loginPassword"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="toggle-eye"
+              (click)="showPassword = !showPassword"
+            >
+              {{ showPassword ? 'Ocultar' : 'Ver' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              [(ngModel)]="rememberMe"
+              name="rememberMe"
+            />
+            <span>Recordar contraseña</span>
+          </label>
+
+          <button
+            type="button"
+            class="link-btn"
+            (click)="switchMode('reset-password')"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Ingresando...' : 'Iniciar sesión' }}
+        </button>
+
+        <p class="switch-hint">
+          ¿No tienes cuenta?
+          <button type="button" class="link-btn" (click)="switchMode('register')">
+            Crea una aquí
+          </button>
+        </p>
+      </form>
+
+      <form *ngIf="mode === 'register'" (ngSubmit)="onVerifyAndRegister()" class="auth-form" novalidate>
+        <h2>Crear nueva cuenta</h2>
+        <p class="subtitle">Te enviaremos un código al correo para confirmar que eres tú.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="reg-nombre">Nombre</label>
+            <input
+              id="reg-nombre"
+              type="text"
+              [(ngModel)]="registerForm.nombre"
+              name="regNombre"
+              placeholder="Ej. Michael"
+            />
+          </div>
+          <div class="field">
+            <label for="reg-apellido">Apellido</label>
+            <input
+              id="reg-apellido"
+              type="text"
+              [(ngModel)]="registerForm.apellido"
+              name="regApellido"
+              placeholder="Ej. Sarche"
+            />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="reg-email">Correo electrónico</label>
+            <input
+              id="reg-email"
+              type="email"
+              [(ngModel)]="registerForm.email"
+              name="regEmail"
+              placeholder="cualquiercorreo@ejemplo.com"
+            />
+          </div>
+          <div class="field">
+            <label for="reg-rol">Rol</label>
+            <select id="reg-rol" [(ngModel)]="registerForm.rol" name="regRol">
+              <option value="usuario">Usuario</option>
+              <option value="admin">Administrador</option>
+              <option value="vendedor">Vendedor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="reg-pass">Contraseña</label>
+            <div class="input-password">
+              <input
+                id="reg-pass"
+                [type]="showNewPassword ? 'text' : 'password'"
+                [(ngModel)]="registerForm.password"
+                name="regPass"
+                placeholder="Mínimo 6 caracteres"
+              />
+              <button
+                type="button"
+                class="toggle-eye"
+                (click)="showNewPassword = !showNewPassword"
+              >
+                {{ showNewPassword ? 'Ocultar' : 'Ver' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reg-pass2">Confirmar contraseña</label>
+            <input
+              id="reg-pass2"
+              [type]="showNewPassword ? 'text' : 'password'"
+              [(ngModel)]="registerForm.confirmPassword"
+              name="regPass2"
+              placeholder="Repite la contraseña"
+            />
+          </div>
+        </div>
+
+        <div class="strength-box" *ngIf="registerForm.password">
+          <div class="strength-header">
+            <span>Seguridad de contraseña:</span>
+            <strong [style.color]="passwordStrength.color">{{ passwordStrength.label }}</strong>
+          </div>
+          <div class="strength-bar">
+            <div
+              class="strength-fill"
+              [style.width.%]="passwordStrength.level"
+              [style.background]="passwordStrength.color"
+            ></div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="onSendRegisterCode()"
+          [disabled]="sendingCode"
+        >
+          {{ sendingCode ? 'Enviando código...' : (registerCodeSent ? 'Reenviar código al correo' : 'Enviar código de verificación') }}
+        </button>
+
+        <div class="field" *ngIf="registerCodeSent">
+          <label for="reg-code">Código de 6 dígitos recibido en tu correo</label>
+          <input
+            id="reg-code"
+            type="text"
+            maxlength="6"
+            [(ngModel)]="registerForm.code"
+            name="regCode"
+            placeholder="123456"
+          />
+          <button type="submit" class="btn-primary" [disabled]="loading">
+            {{ loading ? 'Verificando...' : 'Confirmar código y crear cuenta' }}
+          </button>
+        </div>
+      </form>
+
+      <form
+        *ngIf="mode === 'change-password'"
+        (ngSubmit)="onChangePassword()"
+        class="auth-form"
+        novalidate
+      >
+        <h2>Cambiar contraseña</h2>
+        <p class="subtitle">Verifica tu contraseña actual para establecer una nueva.</p>
+
+        <div class="field">
+          <label for="chg-email">Correo de la cuenta</label>
+          <input
+            id="chg-email"
+            type="email"
+            [(ngModel)]="changePassForm.email"
+            name="chgEmail"
+            placeholder="correo@ejemplo.com"
+          />
+        </div>
+
+        <div class="field">
+          <label for="chg-current">Contraseña actual</label>
+          <div class="input-password">
+            <input
+              id="chg-current"
+              [type]="showCurrentPassword ? 'text' : 'password'"
+              [(ngModel)]="changePassForm.currentPassword"
+              name="chgCurrent"
+              placeholder="Contraseña actual"
+            />
+            <button
+              type="button"
+              class="toggle-eye"
+              (click)="showCurrentPassword = !showCurrentPassword"
+            >
+              {{ showCurrentPassword ? 'Ocultar' : 'Ver' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="chg-new">Nueva contraseña</label>
+            <input
+              id="chg-new"
+              [type]="showNewPassword ? 'text' : 'password'"
+              [(ngModel)]="changePassForm.newPassword"
+              name="chgNew"
+              placeholder="Mínimo 6 caracteres"
+            />
+          </div>
+          <div class="field">
+            <label for="chg-new2">Confirmar nueva clave</label>
+            <input
+              id="chg-new2"
+              [type]="showNewPassword ? 'text' : 'password'"
+              [(ngModel)]="changePassForm.confirmNewPassword"
+              name="chgNew2"
+              placeholder="Repite la nueva clave"
+            />
+          </div>
+        </div>
+
+        <div class="strength-box" *ngIf="changePassForm.newPassword">
+          <div class="strength-header">
+            <span>Seguridad:</span>
+            <strong [style.color]="passwordStrength.color">{{ passwordStrength.label }}</strong>
+          </div>
+          <div class="strength-bar">
+            <div
+              class="strength-fill"
+              [style.width.%]="passwordStrength.level"
+              [style.background]="passwordStrength.color"
+            ></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Actualizando...' : 'Guardar nueva contraseña' }}
+        </button>
+      </form>
+
+      <form
+        *ngIf="mode === 'reset-password'"
+        (ngSubmit)="onResetPassword()"
+        class="auth-form"
+        novalidate
+      >
+        <h2>Recuperar contraseña</h2>
+        <p class="subtitle">Recibe un código de 6 dígitos en tu correo para restablecer tu clave.</p>
+
+        <div class="field">
+          <label for="rst-email">Correo electrónico registrado</label>
+          <input
+            id="rst-email"
+            type="email"
+            [(ngModel)]="resetPassForm.email"
+            name="rstEmail"
+            placeholder="correo@ejemplo.com"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="onSendResetCode()"
+          [disabled]="sendingCode"
+        >
+          {{ sendingCode ? 'Enviando código...' : (resetCodeSent ? 'Reenviar código al correo' : 'Enviar código al correo') }}
+        </button>
+
+        <div class="field" *ngIf="resetCodeSent">
+          <label for="rst-code">Código de 6 dígitos</label>
+          <input
+            id="rst-code"
+            type="text"
+            maxlength="6"
+            [(ngModel)]="resetPassForm.code"
+            name="rstCode"
+            placeholder="123456"
+          />
+        </div>
+
+        <div class="grid-2" *ngIf="resetCodeSent">
+          <div class="field">
+            <label for="rst-pass">Nueva contraseña</label>
+            <input
+              id="rst-pass"
+              [type]="showNewPassword ? 'text' : 'password'"
+              [(ngModel)]="resetPassForm.newPassword"
+              name="rstPass"
+              placeholder="Mínimo 6 caracteres"
+            />
+          </div>
+          <div class="field">
+            <label for="rst-pass2">Confirmar contraseña</label>
+            <input
+              id="rst-pass2"
+              [type]="showNewPassword ? 'text' : 'password'"
+              [(ngModel)]="resetPassForm.confirmNewPassword"
+              name="rstPass2"
+              placeholder="Repite la contraseña"
+            />
+          </div>
+        </div>
+
+        <div class="strength-box" *ngIf="resetCodeSent && resetPassForm.newPassword">
+          <div class="strength-header">
+            <span>Seguridad:</span>
+            <strong [style.color]="passwordStrength.color">{{ passwordStrength.label }}</strong>
+          </div>
+          <div class="strength-bar">
+            <div
+              class="strength-fill"
+              [style.width.%]="passwordStrength.level"
+              [style.background]="passwordStrength.color"
+            ></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" *ngIf="resetCodeSent" [disabled]="loading">
+          {{ loading ? 'Restableciendo...' : 'Restablecer contraseña' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</div>
