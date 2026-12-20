@@ -1,0 +1,123 @@
+<!-- src/app/admin/inventario/components/producto/producto.component.html -->
+<div style="padding: 20px;">
+  <h2>Gestión de Productos</h2>
+
+  <!-- Formulario de Nuevo Producto -->
+  <div style="margin-bottom: 20px; background: #f4f4f4; padding: 15px; border-radius: 5px;">
+    <h3>Registrar Nuevo Producto</h3>
+
+    <div style="margin-bottom: 10px;">
+      <label>Nombre: </label>
+      <input type="text" [(ngModel)]="nuevoProducto.nombre" placeholder="Nombre del producto" style="padding: 5px; width: 200px;" />
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label>Descripción: </label>
+      <input type="text" [(ngModel)]="nuevoProducto.descripcion" placeholder="Descripción" style="padding: 5px; width: 200px;" />
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label>Precio: </label>
+      <input type="number" [(ngModel)]="nuevoProducto.precio" placeholder="0.00" style="padding: 5px; width: 100px;" />
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label>Stock: </label>
+      <input type="number" [(ngModel)]="nuevoProducto.stock" placeholder="0" style="padding: 5px; width: 100px;" />
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label>Categoría ID: </label>
+      <input type="number" [(ngModel)]="nuevoProducto.categoryId" placeholder="1" style="padding: 5px; width: 100px;" />
+    </div>
+
+    <button type="button" (click)="guardarProducto()" style="padding: 6px 15px; background: #28a745; color: white; border: none; border-radius: 3px; font-weight: bold;">
+      Registrar Producto
+    </button>
+  </div>
+
+  <!-- Buscador -->
+  <div style="margin-bottom: 12px;">
+    <input
+      type="text"
+      [(ngModel)]="q"
+      (keyup)="buscar($event)"
+      placeholder="Buscar por nombre y presiona Enter..."
+      style="padding: 6px 10px; width: 260px;"
+    />
+  </div>
+
+  <!-- Tabla Lazy con PrimeNG -->
+  <p-table
+    [value]="productos"
+    [lazy]="true"
+    [loading]="loading"
+    [paginator]="true"
+    [rows]="rows"
+    [totalRecords]="total"
+    [rowsPerPageOptions]="[10, 20, 30]"
+    (onLazyLoad)="loadProductos($event)"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Imagen</th>
+        <th>Descripción</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-p>
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.nombre }}</td>
+        <td>
+          <img
+            *ngIf="p.image"
+            [src]="productoService.getImagenUrl(p.image)"
+            [alt]="p.nombre"
+            width="60"
+          />
+        </td>
+        <td>{{ p.descripcion }}</td>
+        <td>${{ p.precio }}</td>
+        <td>{{ p.stock }}</td>
+        <td>
+          <button
+            type="button"
+            (click)="openDialogImagen(p.id!)"
+            style="background: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; margin-right: 6px;"
+          >
+            Imagen
+          </button>
+          <button
+            type="button"
+            (click)="eliminarProducto(p.id!)"
+            style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;"
+          >
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Diálogo para subir imagen -->
+  <p-dialog
+    header="Actualizar Imagen"
+    [(visible)]="visible"
+    [modal]="true"
+    [style]="{ width: '40vw' }"
+  >
+    <p>ID Producto: {{ producto_id }}</p>
+    <p-fileUpload
+      name="imagen"
+      accept="image/*"
+      [customUpload]="true"
+      [multiple]="false"
+      (uploadHandler)="subirImagen($event)"
+    />
+  </p-dialog>
+</div>
