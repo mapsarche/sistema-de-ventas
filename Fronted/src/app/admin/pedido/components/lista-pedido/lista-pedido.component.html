@@ -1,0 +1,73 @@
+﻿<div class="pedidos-wrap">
+  <section class="pedidos-card">
+    <div class="pedidos-header">Pedidos</div>
+    <div class="pedidos-body">
+      <p-table [value]="pedidos" [tableStyle]="{ 'min-width': '50rem' }">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>ID</th>
+            <th>FECHA PEDIDO</th>
+            <th>TOTAL</th>
+            <th>ESTADO</th>
+            <th>CLIENTE</th>
+            <th>ACCIONES</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-pedido>
+          <tr>
+            <td>{{ pedido.id }}</td>
+            <td>{{ pedido.fecha }}</td>
+            <td>{{ pedido.total | currency:'USD' }}</td>
+            <td>{{ pedido.estado || 'PENDIENTE' }}</td>
+            <td>
+              <div><strong>{{ pedido.cliente?.nombre_completo || 'Consumidor Final' }}</strong></div>
+              <div>DNI: {{ pedido.cliente?.dni || '-' }}</div>
+            </td>
+            <td>
+              <button type="button" class="btn-detalle" (click)="showDialogPedido(pedido)">Ver Detalle</button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop-ui" *ngIf="mostrar_pedido && detalle_pedido">
+  <div class="modal-card-ui">
+    <div class="pedidos-header">Detalle de Pedido #{{ detalle_pedido.id }}</div>
+    <div class="pedidos-body">
+      <p><strong>Fecha:</strong> {{ detalle_pedido.fecha }}</p>
+      <p><strong>Total:</strong> {{ detalle_pedido.total | currency:'USD' }}</p>
+      <p><strong>Estado:</strong> {{ detalle_pedido.estado || 'PENDIENTE' }}</p>
+      <hr />
+      <h4>Datos del Cliente</h4>
+      <p><strong>Nombre:</strong> {{ detalle_pedido.cliente?.nombre_completo || 'Consumidor Final' }}</p>
+      <p><strong>DNI:</strong> {{ detalle_pedido.cliente?.dni || '-' }}</p>
+      <p><strong>Teléfono:</strong> {{ detalle_pedido.cliente?.telefono || '-' }}</p>
+      <hr />
+      <h4>Productos</h4>
+      <p-table [value]="detalle_pedido.productos || []">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-prod>
+          <tr>
+            <td>{{ prod.id }}</td>
+            <td>{{ prod.nombre }}</td>
+            <td>{{ prod.cantidad }}</td>
+            <td>{{ prod.precio | currency:'USD' }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="modal-footer-ui">
+      <button type="button" class="btn-detalle" (click)="mostrar_pedido = false">Cerrar</button>
+    </div>
+  </div>
+</div>

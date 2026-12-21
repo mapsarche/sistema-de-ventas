@@ -65,7 +65,7 @@ export class ProductService {
 
   async uploadImagen(id: number, filename: string): Promise<Product> {
     const product = await this.findOne(id);
-    (product as any).image = filename;
+    product.image = filename;
     return this.productRepository.save(product);
   }
 

@@ -1,3 +1,4 @@
+// Fronted/src/app/components/categoria/categoria.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,14 +9,16 @@ import { Categoria } from '../../models/categoria.interface';
   selector: 'app-categoria',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './categoria.html'
+  templateUrl: './categoria.html',
 })
 export class CategoriaComponent implements OnInit {
   categorias: Categoria[] = [];
+  loading = false;
+  errorMsg = '';
 
   nuevaCategoria: Categoria = {
     nombre: '',
-    descripcion: ''
+    descripcion: '',
   };
 
   constructor(private categoriaService: CategoriaService) {}
@@ -25,28 +28,42 @@ export class CategoriaComponent implements OnInit {
   }
 
   cargarCategorias(): void {
+    this.loading = true;
+    this.errorMsg = '';
     this.categoriaService.getCategorias().subscribe({
-      next: (data) => this.categorias = data,
-      error: (err) => console.error('Error al cargar categorías:', err)
+      next: (data) => {
+        this.categorias = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar categorías:', err);
+        this.errorMsg = 'No se pudieron cargar las categorías.';
+        this.loading = false;
+      },
     });
   }
 
   guardarCategoria(): void {
-    if (!this.nuevaCategoria.nombre) {
+    if (!this.nuevaCategoria.nombre.trim()) {
       alert('El nombre de la categoría es obligatorio.');
       return;
     }
 
-    this.categoriaService.crearCategoria(this.nuevaCategoria).subscribe({
+    const payload: Categoria = {
+      nombre: this.nuevaCategoria.nombre.trim(),
+      descripcion: (this.nuevaCategoria.descripcion || '').trim(),
+    };
+
+    this.categoriaService.crearCategoria(payload).subscribe({
       next: () => {
         alert('¡Categoría registrada con éxito!');
-        this.cargarCategorias();
         this.nuevaCategoria = { nombre: '', descripcion: '' };
+        this.cargarCategorias();
       },
       error: (err) => {
         console.error('Error al registrar categoría:', err);
         alert('Hubo un error al registrar la categoría.');
-      }
+      },
     });
   }
 
@@ -60,7 +77,7 @@ export class CategoriaComponent implements OnInit {
         error: (err) => {
           console.error('Error al eliminar:', err);
           alert('No se pudo eliminar la categoría.');
-        }
+        },
       });
     }
   }

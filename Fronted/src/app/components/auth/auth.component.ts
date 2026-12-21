@@ -67,6 +67,11 @@ export class AuthComponent implements OnInit {
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
+    if (this.authService.isLoggedIn()) {
+      this.router.navigate(['/productos']);
+      return;
+    }
+
     if (this.currentUser?.email) {
       this.changePassForm.email = this.currentUser.email;
     }
@@ -137,11 +142,15 @@ export class AuthComponent implements OnInit {
       .subscribe({
         next: (res) => {
           this.loading = false;
-          this.currentUser = res.user || this.authService.getCurrentUser();
+          if (!this.authService.getToken()) {
+            this.errorMsg =
+              'El servidor respondió sin token de sesión. Revisa la respuesta de /auth/login.';
+            return;
+          }
+          this.currentUser =
+            res?.user || res?.data?.user || this.authService.getCurrentUser();
           this.successMsg = `¡Bienvenido, ${this.currentUser?.nombre || this.loginForm.email}!`;
-          setTimeout(() => {
-            this.router.navigate(['/productos']);
-          }, 700);
+          this.router.navigateByUrl('/productos');
         },
         error: (err: any) => {
           this.loading = false;

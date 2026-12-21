@@ -1,10 +1,14 @@
-<!-- Barra de Navegación Global -->
-<nav style="background: #2c3e50; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
-  <a routerLink="/categoria" style="color: white; margin-right: 20px; text-decoration: none; font-weight: bold;">Categorías</a>
-  <a routerLink="/productos" style="color: white; margin-right: 20px; text-decoration: none; font-weight: bold;">Productos</a>
-  <a routerLink="/users" style="color: white; margin-right: 20px; text-decoration: none; font-weight: bold;">Usuarios</a>
-  <a routerLink="/orders" style="color: white; text-decoration: none; font-weight: bold;">Órdenes (Ventas)</a>
-</nav>
+﻿<header class="topbar">
+  <nav class="topbar-nav">
+    <a routerLink="/categoria" routerLinkActive="active">Categorías</a>
+    <a routerLink="/productos" routerLinkActive="active">Productos</a>
+    <a routerLink="/users" routerLinkActive="active">Usuarios</a>
+    <a routerLink="/orders" routerLinkActive="active">Órdenes (Ventas)</a>
+    <a routerLink="/pedido/nuevo" routerLinkActive="active">Nuevo Pedido</a>
+    <a routerLink="/pedido" routerLinkActive="active">Pedidos</a>
+  </nav>
+</header>
 
-<!-- Contenido de las rutas -->
-<router-outlet></router-outlet>
+<main class="main-content">
+  <router-outlet />
+</main>

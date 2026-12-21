@@ -1,8 +1,6 @@
-<!-- src/app/admin/inventario/components/producto/producto.component.html -->
 <div style="padding: 20px;">
   <h2>Gestión de Productos</h2>
 
-  <!-- Formulario de Nuevo Producto -->
   <div style="margin-bottom: 20px; background: #f4f4f4; padding: 15px; border-radius: 5px;">
     <h3>Registrar Nuevo Producto</h3>
 
@@ -36,7 +34,6 @@
     </button>
   </div>
 
-  <!-- Buscador -->
   <div style="margin-bottom: 12px;">
     <input
       type="text"
@@ -47,7 +44,6 @@
     />
   </div>
 
-  <!-- Tabla Lazy con PrimeNG -->
   <p-table
     [value]="productos"
     [lazy]="true"
@@ -104,7 +100,6 @@
     </ng-template>
   </p-table>
 
-  <!-- Diálogo para subir imagen -->
   <p-dialog
     header="Actualizar Imagen"
     [(visible)]="visible"

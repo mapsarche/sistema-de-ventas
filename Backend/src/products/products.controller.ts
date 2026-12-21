@@ -10,36 +10,42 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFile,
-  ParseFilePipe,
-  FileTypeValidator,
-  MaxFileSizeValidator,
+  BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import express from 'express';
 import { diskStorage } from 'multer';
+import { existsSync, mkdirSync } from 'fs';
 import { extname, join } from 'path';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard'; // ajusta la ruta si tu guard está en otra carpeta
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 
+const uploadDir = join(process.cwd(), 'files');
+if (!existsSync(uploadDir)) {
+  mkdirSync(uploadDir, { recursive: true });
+}
+
 @ApiBearerAuth()
 @ApiTags('Products')
-@UseGuards(JwtAuthGuard)
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productoService: ProductService) {}
 
+  @UseGuards(JwtAuthGuard)
   @Post()
   create(@Body() createProductoDto: CreateProductDto) {
     return this.productoService.create(createProductoDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {
     return this.productoService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('back')
   async backend(@Req() req: express.Request) {
     const builder = await this.productoService.queryBuilder('productos');
@@ -68,41 +74,47 @@ export class ProductsController {
     };
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post(':id/actualizar-img')
   @UseInterceptors(
     FileInterceptor('imagen', {
       storage: diskStorage({
-        destination: './files',
+        destination: (_req, _file, cb) => cb(null, uploadDir),
         filename: (_req, file, cb) => {
           const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-          const ext = extname(file.originalname);
+          const ext = (extname(file.originalname) || '.jpg').toLowerCase();
           cb(null, `${uniqueSuffix}${ext}`);
         },
       }),
+      limits: { fileSize: 1024 * 1024 * 4 },
+      fileFilter: (_req, file, cb) => {
+        const allowed = /^image\/(png|jpeg|jpg|webp)$/i;
+        if (!allowed.test(file.mimetype)) {
+          return cb(
+            new BadRequestException('Solo se permiten imágenes PNG, JPG, JPEG o WEBP.'),
+            false,
+          );
+        }
+        cb(null, true);
+      },
     }),
   )
   async actualizarImagen(
     @Param('id') id: string,
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new FileTypeValidator({ fileType: /(png|jpeg|jpg|webp)$/i }),
-          new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 4 }), // 4 MB
-        ],
-      }),
-    )
-    file: Express.Multer.File,
+    @UploadedFile() file: Express.Multer.File,
   ) {
+    if (!file) {
+      throw new BadRequestException('No se recibió ninguna imagen válida (máx. 4 MB).');
+    }
     return this.productoService.uploadImagen(+id, file.filename);
   }
 
-  // Nota: si la etiqueta <img> en Angular no envía token por cabecera y te da 401,
-  // en clase se comenta temporalmente @UseGuards(JwtAuthGuard) o se crea un endpoint público para ver archivos.
   @Get('file/:img')
   verImagen(@Param('img') img: string, @Res() res: express.Response) {
-    return res.sendFile(join(process.cwd(), 'files', img));
+    return res.sendFile(join(uploadDir, img));
   }
 
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.productoService.remove(+id);

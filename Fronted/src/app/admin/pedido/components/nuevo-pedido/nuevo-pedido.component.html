@@ -1,0 +1,153 @@
+﻿<div class="pedido-layout">
+  <section class="panel-card">
+    <div class="panel-header">Lista de productos</div>
+    <div class="panel-body">
+      <div class="toolbar-row">
+        <input
+          class="input-ui"
+          style="max-width: 260px;"
+          type="text"
+          [(ngModel)]="buscador"
+          (keyup)="buscar($event)"
+          placeholder="Buscar producto..."
+        />
+      </div>
+
+      <p-table
+        #dt
+        [value]="products"
+        [columns]="cols"
+        [lazy]="true"
+        [loading]="loading"
+        [totalRecords]="totalRecords"
+        (onLazyLoad)="loadProductos($event)"
+        responsiveLayout="scroll"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 20, 30]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos"
+        dataKey="id"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Imagen</th>
+            <th>Precio</th>
+            <th>Categoría</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-product>
+          <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product.nombre }}</td>
+            <td>
+              <img
+                *ngIf="product.image"
+                [src]="'http://localhost:3000/products/file/' + product.image"
+                [alt]="product.nombre"
+                width="38"
+                style="border-radius: 4px; object-fit: cover;"
+              />
+            </td>
+            <td>{{ product.precio | currency:'USD' }}</td>
+            <td>{{ product.category?.nombre || 'General' }}</td>
+            <td>{{ product.stock }}</td>
+            <td>
+              <button type="button" class="btn-ui btn-success btn-sm" (click)="addcarrito(product)">+ Agregar</button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </section>
+
+  <div>
+    <section class="panel-card">
+      <div class="panel-header">Carrito</div>
+      <div class="panel-body">
+        <p-table [value]="carrito">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Cant.</th>
+              <th></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-prod>
+            <tr>
+              <td>{{ prod.nombre }}</td>
+              <td>{{ prod.precio | currency:'USD' }}</td>
+              <td>
+                <div class="qty-controls">
+                  <button type="button" class="btn-ui btn-info btn-sm" (click)="aumentarCantidad(prod)">+</button>
+                  <span>{{ prod.cantidad }}</span>
+                  <button type="button" class="btn-ui btn-warn btn-sm" (click)="reducirCantidad(prod)">-</button>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn-ui btn-danger btn-sm" (click)="quitarCarrito(prod)">X</button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-header">Cliente</div>
+      <div class="panel-body">
+        <div class="cliente-bar">
+          <input
+            class="input-ui"
+            type="text"
+            placeholder="Buscar Cliente (DNI / Nombre) + Enter"
+            [(ngModel)]="buscar_cliente"
+            (keyup)="buscarCliente($event)"
+          />
+          <button type="button" class="btn-ui btn-info" (click)="nuevoClienteDialog()">Nuevo Cliente</button>
+        </div>
+
+        <div class="cliente-box" *ngIf="cliente_seleccionado">
+          <h4>Cliente: {{ cliente_seleccionado.nombre_completo }}</h4>
+          <p>DNI: {{ cliente_seleccionado.dni }}</p>
+          <p>Teléfono: {{ cliente_seleccionado.telefono }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-header">Pedido</div>
+      <div class="panel-body">
+        <button type="button" class="btn-ui" (click)="generarPedido()">Generar pedido</button>
+        <p class="msg-ok" *ngIf="mensajePedido">{{ mensajePedido }}</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-backdrop-ui" *ngIf="visible_nuevoCliente">
+  <div class="modal-card-ui">
+    <div class="panel-header">Nuevo Cliente</div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
+      <label>Nombre completo</label>
+      <input class="input-ui" [(ngModel)]="cliente.nombre_completo" />
+      <small class="error-text" *ngIf="submitted && !cliente.nombre_completo">Requerido</small>
+
+      <label>DNI</label>
+      <input class="input-ui" [(ngModel)]="cliente.dni" />
+      <small class="error-text" *ngIf="submitted && !cliente.dni">Requerido</small>
+
+      <label>Teléfono</label>
+      <input class="input-ui" [(ngModel)]="cliente.telefono" />
+    </div>
+    <div class="modal-footer-ui">
+      <button type="button" class="btn-ui btn-secondary" (click)="visible_nuevoCliente = false">Cancelar</button>
+      <button type="button" class="btn-ui btn-success" (click)="guardarCliente()">Guardar</button>
+    </div>
+  </div>
+</div>

@@ -1,4 +1,3 @@
-// src/app/admin/inventario/components/producto/producto.component.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +21,6 @@ export class ProductoComponent implements OnInit {
   sort: string = '';
   loading: boolean = false;
 
-  // Subida de imagen (Clases 20 y 21)
   visible: boolean = false;
   producto_id: number = -1;
   uploadedFiles: any[] = [];
@@ -81,15 +79,19 @@ export class ProductoComponent implements OnInit {
 
   openDialogImagen(id: number): void {
     this.producto_id = id;
+    this.uploadedFiles = [];
     this.visible = true;
   }
 
   subirImagen(event: any): void {
-    const archivo = event.files?.[0];
-    if (!archivo || this.producto_id === -1) return;
+    const archivo: File | undefined = event?.files?.[0];
+    if (!archivo || this.producto_id === -1) {
+      alert('Selecciona una imagen antes de subir.');
+      return;
+    }
 
     const formData = new FormData();
-    formData.append('imagen', archivo);
+    formData.append('imagen', archivo, archivo.name);
 
     this.productoService.actualizarImagen(this.producto_id, formData).subscribe({
       next: () => {
@@ -99,8 +101,9 @@ export class ProductoComponent implements OnInit {
         this.cargarProductos();
       },
       error: (err: any) => {
+        const detalle = err?.error?.message || err?.message || 'Error desconocido';
         console.error('Error al subir imagen:', err);
-        alert('No se pudo subir la imagen. Revisa formato (png/jpg/jpeg/webp) y tamaño.');
+        alert(`No se pudo subir la imagen (${err?.status ?? ''}): ${JSON.stringify(detalle)}`);
       },
     });
   }

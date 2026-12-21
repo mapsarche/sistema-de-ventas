@@ -1,28 +1,26 @@
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Category } from '../../category/entities/category.entity';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, ManyToMany } from 'typeorm';
-import { Order } from '../../orders/entities/order.entity';
 
 @Entity('products')
 export class Product {
   @PrimaryGeneratedColumn()
-  id!: number;
+  id ?: number;
 
   @Column()
-  nombre!: string;
+  nombre?: string;
 
-  @Column()
-  descripcion!: string;
+  @Column({ nullable: true })
+  descripcion?: string;
 
-  @Column('decimal')
-  precio!: number;
+  @Column('decimal', { precision: 10, scale: 2 })
+  precio?: number;
 
-  @Column()
-  stock!: number;
+  @Column({ default: 0 })
+  stock?: number;
 
-  @ManyToOne(() => Category, category => category.products, { eager: true })
-  @JoinColumn({ name: 'category_id' }) // <-- Agregamos esto para mapear bien la columna en PostgreSQL
-  category!: Category;
+  @Column({ nullable: true })
+  image?: string;
 
-  @ManyToMany(() => Order, order => order.products)
-  orders!: Order[];
+  @ManyToOne(() => Category, { eager: true })
+  category?: Category;
 }
