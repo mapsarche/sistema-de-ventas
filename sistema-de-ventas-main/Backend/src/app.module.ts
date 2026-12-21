@@ -9,7 +9,7 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CategoryModule } from './category/category.module';
 import { ProfileModule } from './profile/profile.module';
-
+import { ClientesModule } from './clientes/clientes.module';
 
 @Module({
 imports: [

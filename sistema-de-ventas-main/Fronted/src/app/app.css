@@ -1,0 +1,29 @@
+.topbar {
+  background: #1e293b;
+  padding: 12px 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.topbar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+
+  a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &.active {
+      color: #93c5fd;
+      text-decoration: underline;
+    }
+  }
+}
+
+.main-content {
+  padding: 8px 0;
+}
